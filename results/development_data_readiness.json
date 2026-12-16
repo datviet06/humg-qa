@@ -1,0 +1,16 @@
+{
+  "development_questions": 70,
+  "chunks_in_source_file": 519,
+  "chunks_indexed_for_retrieval": 509,
+  "chunks_excluded_from_retrieval": 10,
+  "in_scope_questions": 60,
+  "out_of_scope_questions": 10,
+  "in_scope_with_source_chunks": 60,
+  "in_scope_with_searchable_gold_chunks": 60,
+  "in_scope_missing_source_chunks": 0,
+  "in_scope_source_not_searchable": 0,
+  "missing_document_ids": [],
+  "word_segmentation_enabled": true,
+  "strict_word_segmentation": false,
+  "note": "Retrieval metrics use only in-scope questions whose gold section maps to chunks with truy_xuat=1. In-scope questions without source chunks or without searchable gold chunks are excluded from retrieval metrics, not treated as retrieval failures. OOS questions are used only in threshold analysis. Test_30 is not loaded."
+}

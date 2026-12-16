@@ -1,0 +1,9 @@
+{
+  "top_k": 5,
+  "thresholds": {
+    "tfidf": 0.144906,
+    "w2v": 0.787768
+  },
+  "threshold_source": "Development_70",
+  "test_set_used_for_tuning": false
+}
