@@ -10,7 +10,7 @@ tfidf,Top1 retrieval accuracy (evaluable in-scope),0.52,25
 tfidf,Answerability decision accuracy (eligible only),0.8,30
 tfidf,In-scope answer coverage (evaluable only),0.88,25
 tfidf,Out-of-scope rejection rate,0.4,5
-tfidf,Mean retrieval time (seconds),0.013530810000050526,30
+tfidf,Mean retrieval time (seconds),0.018061029988651476,30
 tfidf,Threshold (frozen from Development_70),0.144906,30
 tfidf,In-scope questions missing gold chunks,0.0,25
 w2v,Precision@1,0.4,25
@@ -24,6 +24,6 @@ w2v,Top1 retrieval accuracy (evaluable in-scope),0.4,25
 w2v,Answerability decision accuracy (eligible only),0.8333333333333334,30
 w2v,In-scope answer coverage (evaluable only),0.84,25
 w2v,Out-of-scope rejection rate,0.8,5
-w2v,Mean retrieval time (seconds),0.0034185433333277617,30
+w2v,Mean retrieval time (seconds),0.0029716966673731804,30
 w2v,Threshold (frozen from Development_70),0.787768,30
 w2v,In-scope questions missing gold chunks,0.0,25

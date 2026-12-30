@@ -39,11 +39,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL_DIR = ROOT / "models"
 DEFAULT_METADATA = ROOT / "data" / "metadata" / "documents.csv"
 
-# Các ngưỡng dưới đây là giá trị tham khảo từ khảo sát Development hiện có.
-# Cần chốt lại sau khi kiểm tra đúng môi trường Underthesea và cấu hình model.
+# Các ngưỡng được đóng băng từ Development_70 và dùng thống nhất với đánh giá
+# Test30 (xem src/evaluate_test.py và results/test30_frozen_config.json).
 DEFAULT_THRESHOLDS = {
-    "tfidf": 0.17015445338622157,
-    "w2v": 0.8029816150665283,
+    "tfidf": 0.144906,
+    "w2v": 0.787768,
 }
 
 NO_ANSWER = (
@@ -150,18 +150,20 @@ class AnswerEngine:
         return metadata.drop_duplicates("doc_id").set_index("doc_id", drop=False)
 
     def _load_retriever(self, model_path: Optional[str | Path]) -> Any:
-        src_dir = Path(__file__).resolve().parent
-        if str(src_dir) not in sys.path:
-            sys.path.insert(0, str(src_dir))
-
         if self.method == "tfidf":
-            from tfidf_retriever import TfidfRetriever
+            try:
+                from .tfidf_retriever import TfidfRetriever
+            except ImportError:
+                from tfidf_retriever import TfidfRetriever
 
             return TfidfRetriever.load(
                 model_path or (DEFAULT_MODEL_DIR / "tfidf_model.joblib")
             )
 
-        from w2v_retriever import Word2VecRetriever
+        try:
+            from .w2v_retriever import Word2VecRetriever
+        except ImportError:
+            from w2v_retriever import Word2VecRetriever
 
         return Word2VecRetriever.load(
             Path(model_path) if model_path else

@@ -1,13 +1,16 @@
 """Đánh giá Word2Vec trên Development_70; tuyệt đối không mở Test_30."""
 from __future__ import annotations
-import json, sys, time
+import json, time
 from pathlib import Path
 import numpy as np
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
-from evaluate import find_relevant_chunk_ids, precision_at_k, recall_at_k, reciprocal_rank
-from w2v_retriever import build_model
+try:
+    from .evaluate import find_relevant_chunk_ids, precision_at_k, recall_at_k, reciprocal_rank
+    from .w2v_retriever import build_model
+except ImportError:
+    from evaluate import find_relevant_chunk_ids, precision_at_k, recall_at_k, reciprocal_rank
+    from w2v_retriever import build_model
 QUESTIONS_FILE = ROOT / 'data/questions/question_bank_NLP_100_cau.xlsx'
 CHUNKS_FILE = ROOT / 'data/processed/chunks.csv'
 RESULTS_DIR = ROOT / 'results'

@@ -14,20 +14,18 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
 import time
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Any, Iterable, Sequence
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC_DIR = Path(__file__).resolve().parent
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
-from tfidf_retriever import TfidfRetriever  # noqa: E402
+try:
+    from .tfidf_retriever import TfidfRetriever
+except ImportError:
+    from tfidf_retriever import TfidfRetriever
 
 
 QUESTIONS_FILE = ROOT / "data" / "questions" / "question_bank_NLP_100_cau.xlsx"
@@ -36,7 +34,7 @@ RESULTS_DIR = ROOT / "results"
 DEV_SHEET = "Development_70"
 
 
-def normalize_text(value: object) -> str:
+def normalize_text(value: Any) -> str:
     """Chuẩn hóa nhẹ metadata để nhận diện Điều/Khoản; không dùng cho retrieval."""
     if value is None or pd.isna(value):
         return ""
@@ -207,10 +205,16 @@ def evaluate(
 
     # Phân biệt nguồn có trong dữ liệu thô với gold chunk thực sự được phép truy xuất.
     all_chunks = chunks.copy()
-    searchable_chunks = retriever.chunks.copy()
+    searchable_chunks = (
+        retriever.chunks.copy()
+        if retriever.chunks is not None
+        else chunks.iloc[0:0].copy()
+    )
 
     per_question: list[dict] = []
-    for i, question in questions.reset_index(drop=True).iterrows():
+    for i, (_, question) in enumerate(
+        questions.reset_index(drop=True).iterrows()
+    ):
         ranked_row = ranked_df.iloc[i]
         ranked_ids = json.loads(ranked_row["ranked_chunk_ids"])
 

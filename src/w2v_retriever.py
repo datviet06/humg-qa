@@ -8,21 +8,22 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import joblib
-import sys
 import numpy as np
 import pandas as pd
 from gensim.models import Word2Vec
 from sklearn.metrics.pairwise import cosine_similarity
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 CHUNKS_FILE = ROOT / "data" / "processed" / "chunks.csv"
 MODEL_DIR = ROOT / "models"
 
 
-def tokenize(text: str):
+def tokenize(text: str) -> list[str]:
     """Chuẩn hóa và tách từ tiếng Việt bằng Underthesea."""
-    from preprocess import normalize_text
+    try:
+        from .preprocess import normalize_text
+    except ImportError:
+        from preprocess import normalize_text
 
     normalized = normalize_text(
         text,
@@ -37,9 +38,15 @@ class Word2VecRetriever:
     def __init__(
         self, vector_size: int = 200, window: int = 5, min_count: int = 1,
         sg: int = 1, epochs: int = 100, seed: int = 42,
-    ):
-        self.params = dict(vector_size=vector_size, window=window, min_count=min_count,
-                           sg=sg, epochs=epochs, seed=seed)
+    ) -> None:
+        self.params: dict[str, int] = dict(
+            vector_size=vector_size,
+            window=window,
+            min_count=min_count,
+            sg=sg,
+            epochs=epochs,
+            seed=seed,
+        )
         self.model: Word2Vec | None = None
         self.chunks: pd.DataFrame | None = None
         self.doc_vectors: np.ndarray | None = None
@@ -51,7 +58,7 @@ class Word2VecRetriever:
             return np.zeros(model.vector_size, dtype=np.float32)
         return np.mean(vectors, axis=0).astype(np.float32)
 
-    def fit(self, chunks: pd.DataFrame):
+    def fit(self, chunks: pd.DataFrame) -> "Word2VecRetriever":
         required = {"chunk_id", "text_for_index"}
         missing = required - set(chunks.columns)
 
@@ -132,7 +139,7 @@ class Word2VecRetriever:
         return path
 
     @classmethod
-    def load(cls, path: Path | None = None):
+    def load(cls, path: Path | None = None) -> "Word2VecRetriever":
         path = Path(path) if path else MODEL_DIR / "word2vec_model.joblib"
         saved = joblib.load(path)
         obj = cls(**saved["params"])
@@ -145,8 +152,11 @@ class Word2VecRetriever:
 def build_model(
     chunks_path: Path = CHUNKS_FILE,
     model_dir: Path = MODEL_DIR
-):
-    from preprocess import is_underthesea_available
+) -> Word2VecRetriever:
+    try:
+        from .preprocess import is_underthesea_available
+    except ImportError:
+        from preprocess import is_underthesea_available
 
     # Kiểm tra Underthesea trước khi huấn luyện
     if not is_underthesea_available():
@@ -168,6 +178,9 @@ def build_model(
         Path(model_dir) / "word2vec_model.joblib"
     )
 
+    assert retriever.chunks is not None
+    assert retriever.model is not None
+    assert retriever.doc_vectors is not None
     print(f"Đã huấn luyện Word2Vec trên {len(retriever.chunks)} chunks.")
     print(f"Vocabulary: {len(retriever.model.wv)} từ")
     print(f"Ma trận vector đoạn: {retriever.doc_vectors.shape}")

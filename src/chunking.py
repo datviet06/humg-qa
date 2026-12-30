@@ -11,6 +11,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
+from typing import Any
 
 MAX_WORDS = 250        # đoạn dài hơn sẽ được tách tiếp theo điểm/dòng
 WHOLE_ARTICLE = 120    # Điều ngắn hơn thì giữ nguyên, không tách Khoản
@@ -155,7 +156,7 @@ class Doc:
             cid, i = f"{base}_{i}", i + 1
         self.ids.add(cid)
         body = "\n".join(lines).strip()
-        row = dict.fromkeys(FIELDS, "")
+        row: dict[str, Any] = dict.fromkeys(FIELDS, "")
         row.update(kw)
         row.update(chunk_id=cid, doc_id=self.meta["doc_id"], so_hieu=self.meta["so_hieu"],
                    ten_van_ban=self.meta["ten_van_ban"], noi_dung=body,

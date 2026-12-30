@@ -24,7 +24,7 @@ def render_answer(result):
 
     c1, c2, c3 = st.columns(3)
     c1.metric("Similarity cao nhất", f'{result.get("best_similarity", 0.0):.4f}')
-    c2.metric("Ngưỡng áp dụng", f'{result.get("threshold", 0.0):.4f}')
+    c2.metric("Ngưỡng áp dụng", f'{result.get("threshold", 0.0):.2f}')
     c3.metric("Phương pháp", str(result.get("method", "")).upper())
 
     sources = result.get("sources") or []

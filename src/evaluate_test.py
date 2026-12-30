@@ -24,11 +24,18 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from evaluate import (  # noqa: E402
-    find_relevant_chunk_ids, precision_at_k, recall_at_k, reciprocal_rank,
-)
-from tfidf_retriever import TfidfRetriever  # noqa: E402
-from w2v_retriever import Word2VecRetriever  # noqa: E402
+try:
+    from .evaluate import (
+        find_relevant_chunk_ids, precision_at_k, recall_at_k, reciprocal_rank,
+    )
+    from .tfidf_retriever import TfidfRetriever
+    from .w2v_retriever import Word2VecRetriever
+except ImportError:
+    from evaluate import (
+        find_relevant_chunk_ids, precision_at_k, recall_at_k, reciprocal_rank,
+    )
+    from tfidf_retriever import TfidfRetriever
+    from w2v_retriever import Word2VecRetriever
 
 QUESTIONS_FILE = ROOT / "data/questions/question_bank_NLP_100_cau.xlsx"
 CHUNKS_FILE = ROOT / "data/processed/chunks.csv"

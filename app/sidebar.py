@@ -17,6 +17,8 @@ def render_sidebar(default_thresholds):
             max_value=1.0,
             value=float(default_thresholds[method]),
             step=0.001,
+            format="%.2f",
+            key=f"threshold_{method}_v2",
             help="Chỉ các đoạn có similarity đạt ngưỡng mới được dùng để tạo câu trả lời."
         )
         top_k = st.number_input(

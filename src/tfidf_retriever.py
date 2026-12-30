@@ -10,7 +10,6 @@ Lưu ý:
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 import warnings
 from typing import Any
 
@@ -21,11 +20,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC_DIR = Path(__file__).resolve().parent
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
-from preprocess import normalize_text  # noqa: E402
+try:
+    from .preprocess import normalize_text
+except ImportError:
+    from preprocess import normalize_text
 
 
 DEFAULT_CHUNKS = ROOT / "data" / "processed" / "chunks.csv"
@@ -241,6 +239,8 @@ def build_model(
     ).fit(chunks)
 
     model_path = retriever.save(model_dir)
+    assert retriever.chunks is not None
+    assert retriever.matrix is not None
     print(f"Đã lập chỉ mục {len(retriever.chunks)} chunks.")
     print(f"Kích thước ma trận TF-IDF: {retriever.matrix.shape}")
     print(f"Tách từ tiếng Việt: {retriever.use_word_segmentation}")
